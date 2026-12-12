@@ -27,7 +27,7 @@ TOPICS = [
     {
         "key": "port",
         "label": "2.5G 网口",
-        "sentence": "改善 2.5G 网口在百兆模式下的连接兼容性。",
+        "sentence": "改善 2.5G 网口连接百兆网络时的稳定性。",
         "keywords": [
             "2.5g", "2.5 g", "10/100", "negotiation", "phy", "mdio",
             "ethernet", "网口",
@@ -36,7 +36,7 @@ TOPICS = [
     {
         "key": "ipv6",
         "label": "上网设置",
-        "sentence": "调整 IPv6、DNS 等上网相关设置，改善部分网络环境下的连接体验。",
+        "sentence": "调整部分上网参数，改善 IPv6、域名解析等场景的连接体验。",
         "keywords": ["ipv6", "dnsmasq", "odhcpd", "dns", "dhcp", "拨号", "dns"],
     },
     {
@@ -81,7 +81,7 @@ TOPICS = [
     {
         "key": "kernel",
         "label": "系统稳定性",
-        "sentence": "包含系统底层的稳定性修复。",
+        "sentence": "包含系统稳定性修复。",
         "keywords": [
             "kernel", "dma", "irq", "pinctrl", "clk", "regmap", "watchdog",
             "oom", "panic", "内核", "稳定性",
