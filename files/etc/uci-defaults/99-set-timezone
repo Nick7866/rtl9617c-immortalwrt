@@ -1,0 +1,16 @@
+#!/bin/sh
+# 新固件默认时区：上海（UTC+8）。
+# 只在系统仍是默认的 UTC/GMT 时设置，不覆盖用户已经选好的其他时区。
+
+current_tz="$(uci -q get system.@system[0].timezone)"
+
+case "$current_tz" in
+	""|"UTC"|"GMT0"|"Etc/UTC")
+		uci -q set system.@system[0].timezone='CST-8'
+		uci -q set system.@system[0].zonename='Asia/Shanghai'
+		uci -q commit system
+		/etc/init.d/system reload >/dev/null 2>&1
+		;;
+esac
+
+exit 0
