@@ -1,10 +1,10 @@
 name: Daily firmware build
 
-# 每天北京时间 01:00（UTC 17:00）自动编译一次
+# 每天北京时间 01:23（UTC 17:23）自动编译一次，避开整点高峰
 # 也可以到 Actions 页面手动 Run workflow
 on:
   schedule:
-    - cron: "0 17 * * *"
+    - cron: "23 17 * * *"
   workflow_dispatch:
 
 permissions:
