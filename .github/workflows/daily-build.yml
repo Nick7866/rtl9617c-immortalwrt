@@ -36,6 +36,7 @@ jobs:
           sparse-checkout: |
             configs
             package
+            scripts
           fetch-depth: 1
           filter: blob:none
 
@@ -47,6 +48,24 @@ jobs:
           ref: master
           path: src
           fetch-depth: 1
+
+      # Release 里的 BUILD_INFO.txt 此时还是上一版，先取出来做对比基准
+      - name: Read previous build info
+        id: previous
+        working-directory: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/previous
+          if gh release download firmware --repo "$GITHUB_REPOSITORY" \
+              --pattern BUILD_INFO.txt --dir /tmp/previous --clobber 2>/dev/null; then
+            PREV=$(sed -n 's/^commit: //p' /tmp/previous/BUILD_INFO.txt | head -1)
+            echo "commit=$PREV" >> "$GITHUB_OUTPUT"
+            echo "previous build: $PREV"
+          else
+            echo "commit=" >> "$GITHUB_OUTPUT"
+            echo "no previous release, first build"
+          fi
 
       - name: Install local package
         working-directory: src
@@ -130,6 +149,8 @@ jobs:
       - name: Collect artifacts
         if: success()
         working-directory: src
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out
           find bin/packages -name 'luci-app-easytier-pro-*.apk' -print -quit | grep -q . || {
@@ -139,13 +160,25 @@ jobs:
           cp bin/targets/rtl9617c/generic/*initramfs-recovery.itb out/ || true
           cp bin/targets/rtl9617c/generic/sha256sums out/ || true
           cp bin/targets/rtl9617c/generic/profiles.json out/ || true
-          cp .config out/config.buildinfo
+          cp bin/targets/rtl9617c/generic/*.manifest out/ || true
+          cp bin/targets/rtl9617c/generic/feeds.buildinfo out/ || true
+          cp bin/targets/rtl9617c/generic/version.buildinfo out/ || true
+          cp bin/targets/rtl9617c/generic/config.buildinfo out/ 2>/dev/null || cp .config out/config.buildinfo
           printf 'profile: %s\ncommit: %s\nbuild_time_utc: %s\nrun: %s\n' \
             "youhua_pt1570_h10_cu_2p5g" \
             "$(git rev-parse HEAD)" \
             "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
             > out/BUILD_INFO.txt
+          IMAGE=$(ls bin/targets/rtl9617c/generic/*squashfs-sysupgrade.itb | head -1)
+          python3 ../ci/scripts/make-changelog.py \
+            --repo crysister/rtl9617c-immortalwrt \
+            --prev "${{ steps.previous.outputs.commit }}" \
+            --current "$(git rev-parse HEAD)" \
+            --date "$(date -u +%Y-%m-%d)" \
+            --image "$IMAGE" \
+            --run-url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --out out/CHANGELOG.md
           ls -lh out
 
       - name: Upload build log
@@ -171,8 +204,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTES=$(printf '每日自动编译的 ImmortalWrt 固件（youhua_pt1570_h10_cu_2p5g）\n\n上游提交: %s\n构建时间: %s UTC\n\n刷机前先执行 sysupgrade -T 校验。' \
-            "$(git rev-parse --short HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)")
+          NOTES=$(cat out/CHANGELOG.md)
           if gh release view firmware --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload firmware out/* --clobber --repo "$GITHUB_REPOSITORY"
             gh release edit firmware --repo "$GITHUB_REPOSITORY" \
@@ -181,3 +213,8 @@ jobs:
             gh release create firmware out/* --repo "$GITHUB_REPOSITORY" \
               --title "每日固件（PT1570-H10 2.5G）" --notes "$NOTES" --latest
           fi
+
+      - name: Write job summary
+        if: success()
+        working-directory: src
+        run: cat out/CHANGELOG.md >> "$GITHUB_STEP_SUMMARY"
