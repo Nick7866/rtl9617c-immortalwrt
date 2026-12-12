@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: daily-firmware
+  group: daily-firmware-pt1570
   cancel-in-progress: false
 
 jobs:
