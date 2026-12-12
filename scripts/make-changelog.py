@@ -192,6 +192,8 @@ def main():
             lines.append(f"- **{topic['label']}**：{topic['sentence']}")
         if len(ordered) > 6 or unmatched:
             lines.append("- **其他细节**：还有一些小修小补。")
+    elif prev == current:
+        lines.append("- 本次上游代码和上一版相同，没有代码变化。")
     elif prev and prev != current and not compare_error:
         lines.append("- 本次没有检测到上游代码变化。")
     elif compare_error:
