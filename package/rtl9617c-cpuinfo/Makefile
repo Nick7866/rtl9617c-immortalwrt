@@ -11,12 +11,18 @@ define Package/rtl9617c-cpuinfo
   SECTION:=utils
   CATEGORY:=Utilities
   TITLE:=CPU information helper for the LuCI status overview
-  DEPENDS:=+luci-mod-status
 endef
 
 define Package/rtl9617c-cpuinfo/description
   Provides /sbin/cpuinfo, which LuCI uses to show the CPU model,
   core count, current frequency and temperature in the status overview.
+endef
+
+define Build/Prepare
+	mkdir -p $(PKG_BUILD_DIR)
+endef
+
+define Build/Compile
 endef
 
 define Package/rtl9617c-cpuinfo/install
