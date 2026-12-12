@@ -182,6 +182,8 @@ def main():
     lines = []
     lines.append(f"# {date} 固件更新")
     lines.append("")
+    lines.append("> 本摘要由脚本根据上游提交自动生成，仅供快速了解变化；具体改动以提交记录和固件实测为准。")
+    lines.append("")
     lines.append(f"**一句话总结：** {headline}")
     lines.append("")
 
