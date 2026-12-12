@@ -28,14 +28,14 @@ jobs:
           sudo apt-get clean
           df -h /
 
-      # 只取本 fork 里的 configs 目录，节省下载量
+      # 只取本 fork 里的 CI 文件，源码和其余 package 全部来自上游
       - name: Checkout CI files
         uses: actions/checkout@v4
         with:
           path: ci
           sparse-checkout: |
             configs
-            package
+            package/luci-app-easytier-pro
             scripts
           fetch-depth: 1
           filter: blob:none
@@ -71,7 +71,8 @@ jobs:
         working-directory: src
         run: |
           test -f ../ci/package/luci-app-easytier-pro/Makefile
-          cp -a ../ci/package/* package/
+          rm -rf package/luci-app-easytier-pro
+          cp -a ../ci/package/luci-app-easytier-pro package/
           ls -l package/luci-app-easytier-pro/files/usr/lib/easytier-pro/
 
       - name: Install build dependencies
