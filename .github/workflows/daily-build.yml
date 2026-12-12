@@ -71,8 +71,10 @@ jobs:
         working-directory: src
         run: |
           test -f ../ci/package/luci-app-easytier-pro/Makefile
-          cp -a ../ci/package/luci-app-easytier-pro package/
+          test -f ../ci/package/rtl9617c-cpuinfo/Makefile
+          cp -a ../ci/package/* package/
           ls -l package/luci-app-easytier-pro/files/usr/lib/easytier-pro/
+          ls -l package/rtl9617c-cpuinfo/files/sbin/cpuinfo
 
       - name: Install build dependencies
         run: |
@@ -128,6 +130,9 @@ jobs:
           }
           grep -q '^CONFIG_PACKAGE_kmod-tun=y' .config || {
             echo "ERROR: kmod-tun was not selected by defconfig"; exit 1;
+          }
+          grep -q '^CONFIG_PACKAGE_rtl9617c-cpuinfo=y' .config || {
+            echo "ERROR: rtl9617c-cpuinfo was not selected by defconfig"; exit 1;
           }
           echo "---- diffconfig ----"
           ./scripts/diffconfig.sh | tee buildinfo.diff
