@@ -10,7 +10,7 @@ jobs:
   compile:
     name: Compile rtl9617c-cpuinfo only
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout CI files
@@ -34,7 +34,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential gawk gettext git libncurses-dev python3 unzip wget rsync cpio
+            build-essential gawk gettext git libncurses-dev python3 unzip wget rsync cpio \
+            cmake pkg-config bison flex patch perl libelf-dev zlib1g-dev libssl-dev
 
       - name: Install local package
         working-directory: src
@@ -54,6 +55,12 @@ jobs:
         run: |
           cp ../ci/configs/pt1570-h10-cu.config .config
           make defconfig
+
+      - name: Build host tools
+        working-directory: src
+        run: |
+          set -o pipefail
+          make tools/install V=s -j"$(nproc)" 2>&1 | tee tools-build.log
 
       - name: Compile package
         working-directory: src
