@@ -216,6 +216,8 @@ jobs:
           retention-days: 7
 
       # 固定标签 firmware，每天覆盖资产；releases/latest 链接保持不变
+      # 覆盖资产后把 Release 短暂转成草稿再重新发布，刷新 published_at，
+      # 这样项目首页显示的才是本次构建时间，而不是首次发布时间
       - name: Publish release
         if: success()
         working-directory: src
@@ -223,10 +225,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           NOTES=$(cat out/CHANGELOG.md)
-          if gh release view firmware --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/firmware" >/dev/null 2>&1; then
             gh release upload firmware out/* --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit firmware --repo "$GITHUB_REPOSITORY" --draft
             gh release edit firmware --repo "$GITHUB_REPOSITORY" \
-              --title "每日固件（PT1570-H10 2.5G）" --notes "$NOTES" --latest
+              --title "每日固件（PT1570-H10 2.5G）" --notes "$NOTES" --latest --draft=false \
+              || {
+                echo "重新发布失败，10 秒后重试一次";
+                sleep 10;
+                gh release edit firmware --repo "$GITHUB_REPOSITORY" --draft=false --latest;
+              }
           else
             gh release create firmware out/* --repo "$GITHUB_REPOSITORY" \
               --title "每日固件（PT1570-H10 2.5G）" --notes "$NOTES" --latest
