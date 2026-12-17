@@ -36,7 +36,6 @@ jobs:
           sparse-checkout: |
             configs
             files
-            package/luci-app-easytier-pro
             scripts
           fetch-depth: 1
           filter: blob:none
@@ -48,6 +47,15 @@ jobs:
           repository: crysister/rtl9617c-immortalwrt
           ref: master
           path: src
+          fetch-depth: 1
+
+      # EasyTier Pro 的 LuCI 插件来自官方开源仓库，每次构建取 main 最新提交
+      - name: Checkout EasyTier Pro LuCI app source
+        uses: actions/checkout@v4
+        with:
+          repository: EasyTier-Pro/luci-app-easytier-pro
+          ref: main
+          path: easytier-src
           fetch-depth: 1
 
       # Release 里的 BUILD_INFO.txt 此时还是上一版，先取出来做对比基准
@@ -74,10 +82,12 @@ jobs:
           test -f ../ci/files/etc/uci-defaults/99-set-timezone
           mkdir -p files
           cp -a ../ci/files/. files/
-          test -f ../ci/package/luci-app-easytier-pro/Makefile
+          # LuCI 插件用开源仓库源码现场编译，不再使用本地预编译包
+          test -f ../easytier-src/luci-app-easytier-pro/Makefile
           rm -rf package/luci-app-easytier-pro
-          cp -a ../ci/package/luci-app-easytier-pro package/
-          ls -l package/luci-app-easytier-pro/files/usr/lib/easytier-pro/
+          cp -a ../easytier-src/luci-app-easytier-pro package/
+          test -f package/luci-app-easytier-pro/po/zh_Hans/easytier-pro.po
+          ls -l files/usr/lib/easytier-pro/
           ls -l files/etc/uci-defaults/99-set-timezone
 
       - name: Install build dependencies
@@ -132,6 +142,9 @@ jobs:
           grep -q '^CONFIG_PACKAGE_luci-app-easytier-pro=y' .config || {
             echo "ERROR: luci-app-easytier-pro was not selected by defconfig"; exit 1;
           }
+          grep -q '^CONFIG_PACKAGE_luci-i18n-easytier-pro-zh-cn=y' .config || {
+            echo "ERROR: luci-i18n-easytier-pro-zh-cn was not selected by defconfig"; exit 1;
+          }
           grep -q '^CONFIG_PACKAGE_kmod-tun=y' .config || {
             echo "ERROR: kmod-tun was not selected by defconfig"; exit 1;
           }
@@ -173,6 +186,9 @@ jobs:
           mkdir -p out
           find bin/packages -name 'luci-app-easytier-pro-*.apk' -print -quit | grep -q . || {
             echo "ERROR: luci-app-easytier-pro package was not built"; exit 1;
+          }
+          find bin/packages -name 'luci-i18n-easytier-pro-zh-cn-*.apk' -print -quit | grep -q . || {
+            echo "ERROR: luci-i18n-easytier-pro-zh-cn package was not built"; exit 1;
           }
           cp bin/targets/rtl9617c/generic/*squashfs-sysupgrade.itb out/
           cp bin/targets/rtl9617c/generic/*initramfs-recovery.itb out/ || true
