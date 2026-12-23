@@ -190,21 +190,21 @@ jobs:
           find bin/packages -name 'luci-i18n-easytier-pro-zh-cn-*.apk' -print -quit | grep -q . || {
             echo "ERROR: luci-i18n-easytier-pro-zh-cn package was not built"; exit 1;
           }
-          cp bin/targets/rtl9617c/generic/*squashfs-sysupgrade.itb out/
-          cp bin/targets/rtl9617c/generic/*initramfs-recovery.itb out/ || true
-          cp bin/targets/rtl9617c/generic/sha256sums out/ || true
-          cp bin/targets/rtl9617c/generic/profiles.json out/ || true
-          cp bin/targets/rtl9617c/generic/*.manifest out/ || true
-          cp bin/targets/rtl9617c/generic/feeds.buildinfo out/ || true
-          cp bin/targets/rtl9617c/generic/version.buildinfo out/ || true
-          cp bin/targets/rtl9617c/generic/config.buildinfo out/ 2>/dev/null || cp .config out/config.buildinfo
+          cp bin/targets/taurus/generic/*squashfs-sysupgrade.itb out/
+          cp bin/targets/taurus/generic/*initramfs-recovery.itb out/ || true
+          cp bin/targets/taurus/generic/sha256sums out/ || true
+          cp bin/targets/taurus/generic/profiles.json out/ || true
+          cp bin/targets/taurus/generic/*.manifest out/ || true
+          cp bin/targets/taurus/generic/feeds.buildinfo out/ || true
+          cp bin/targets/taurus/generic/version.buildinfo out/ || true
+          cp bin/targets/taurus/generic/config.buildinfo out/ 2>/dev/null || cp .config out/config.buildinfo
           printf 'profile: %s\ncommit: %s\nbuild_time_utc: %s\nrun: %s\n' \
             "youhua_pt1570_h10_cu_2p5g" \
             "$(git rev-parse HEAD)" \
             "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
             > out/BUILD_INFO.txt
-          IMAGE=$(ls bin/targets/rtl9617c/generic/*squashfs-sysupgrade.itb | head -1)
+          IMAGE=$(ls bin/targets/taurus/generic/*squashfs-sysupgrade.itb | head -1)
           python3 ../ci/scripts/make-changelog.py \
             --repo crysister/rtl9617c-immortalwrt \
             --prev "${{ steps.previous.outputs.commit }}" \
